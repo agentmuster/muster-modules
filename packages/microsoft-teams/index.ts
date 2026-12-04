@@ -136,11 +136,12 @@ async function chatItems(ctx: ModuleContext, state: State, me: Me, floor: string
     if (!page) return;
     const seen = cursors[chat.id] ?? floor;
     const messages = (page.value ?? []).filter(realMessage).sort((a: any, b: any) => Date.parse(a.createdDateTime) - Date.parse(b.createdDateTime));
+    // "Every message" covers meeting chats too: work gets asked for there as much as in group chats.
     const everyGroupMessage = ctx.settings.groupChats === 'all';
     messages.forEach((message: any, at: number) => {
       if (!after(message.createdDateTime, seen) || fromMe(message, me)) return;
       const direct = chat.chatType === 'oneOnOne';
-      if (!direct && !mentionsMe(message, me) && !(everyGroupMessage && chat.chatType === 'group')) return;
+      if (!direct && !mentionsMe(message, me) && !everyGroupMessage) return;
       const author = authorOf(message);
       const topic = typeof chat.topic === 'string' && chat.topic.trim() ? chat.topic.trim() : '';
       items.push({

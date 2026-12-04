@@ -24,7 +24,7 @@ test('message links and adaptive cards are read', () => {
 });
 
 /** Fake Microsoft Graph answers, through the Composio connector. */
-function graph() {
+function graph(groupChats = 'mentions') {
   const now = Date.now();
   const at = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
   const me = {id: 'me-1', displayName: 'Alex'};
@@ -35,13 +35,15 @@ function graph() {
   const chats = [
     {id: 'dm', chatType: 'oneOnOne', webUrl: 'https://teams.microsoft.com/l/chat/dm', lastMessagePreview: {createdDateTime: at(5)}, viewpoint: {lastMessageReadDateTime: at(60)}},
     {id: 'group', chatType: 'group', topic: 'Release planning', webUrl: 'https://teams.microsoft.com/l/chat/group', lastMessagePreview: {createdDateTime: at(3)}},
+    {id: 'meeting', chatType: 'meeting', topic: 'Platform sync', webUrl: 'https://teams.microsoft.com/l/chat/meeting', lastMessagePreview: {createdDateTime: at(2)}},
   ];
   const messages: Record<string, any[]> = {
     dm: [message('d1', 'dana', 'Can you look at the failed sync?', 5), message('d2', 'me-1', 'On it', 4)],
     group: [message('g1', 'dana', 'Lunch?', 4), message('g2', 'dana', '<at id="0">Alex</at> can we ship 2581 tonight?', 3, [{mentioned: {user: {id: 'me-1'}}}])],
+    meeting: [message('m1', 'dana', 'Could the report step loop over related records?', 2)],
   };
   return createTestContext({
-    settings: {groupChats: 'mentions', channels: 'off', lookbackDays: 2},
+    settings: {groupChats, channels: 'off', lookbackDays: 2},
     network: ['graph.microsoft.com'],
     composio(url, call) {
       const route = url.replace('https://graph.microsoft.com/v1.0', '');
@@ -62,7 +64,7 @@ test('the Inbox feed keeps direct messages and @mentions from others, and skips 
   const ctx = graph();
   const result = await teams.feeds!.inbox.list(ctx, null);
   const ids = result.items.map(item => item.id).sort();
-  assert.deepEqual(ids, ['d1', 'g2'], 'my own reply and the unmentioned group message are left out');
+  assert.deepEqual(ids, ['d1', 'g2'], 'my own reply and the unmentioned group and meeting messages are left out');
   const dm = result.items.find(item => item.id === 'd1')!;
   assert.equal(dm.place, 'Direct message');
   assert.equal(dm.read, false);
@@ -70,6 +72,12 @@ test('the Inbox feed keeps direct messages and @mentions from others, and skips 
   assert(result.state.since, 'the next check starts from this one');
   const again = await teams.feeds!.inbox.list(ctx, result.state);
   assert.equal(again.items.length, 0, 'nothing is reported twice');
+});
+
+test('"every message" takes group and meeting chats whole, not only @mentions', async () => {
+  const result = await teams.feeds!.inbox.list(graph('all'), null);
+  assert.deepEqual(result.items.map(item => item.id).sort(), ['d1', 'g1', 'g2', 'm1']);
+  assert.equal(result.items.find(item => item.id === 'm1')!.place, 'Meeting chat');
 });
 
 test('Graph is reached only through the Composio connector', async () => {

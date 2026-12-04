@@ -3,7 +3,7 @@
   "id": "microsoft-teams",
   "name": "Microsoft Teams",
   "description": "Puts Teams requests meant for you in the Inbox (direct messages, @mentions, replies to your channel posts), and lets the agent search and read Teams while it works. Reads Teams through the Composio CLI signed in on this desktop.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": 1,
   "entry": "./index.ts",
   "network": [
@@ -25,7 +25,7 @@
         },
         {
           "value": "all",
-          "label": "Every message in group chats"
+          "label": "Every message in group and meeting chats"
         }
       ]
     },
