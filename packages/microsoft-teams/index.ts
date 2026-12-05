@@ -1,4 +1,4 @@
-import {defineModule, type FeedItem, type ModuleContext} from '@agentmuster/module-sdk';
+import {defineModule, type FeedImage, type FeedItem, type ModuleContext} from '@agentmuster/module-sdk';
 
 // Finds Teams messages meant for the owner through Microsoft Graph, called via the Composio CLI.
 // Chats come from /me/chats ordered by latest message, so only chats with something new are read.
@@ -64,6 +64,42 @@ export function htmlToText(html: string) {
     .trim();
 }
 
+const MAX_IMAGES = 6;
+
+/** Graph links to the pictures pasted into a message (its hostedContents). Emoji and stickers are not included. */
+export function imageSources(message: any): string[] {
+  const sources: string[] = [];
+  for (const match of String(message?.body?.content ?? '').matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+    const src = match[1].replace(/&amp;/g, '&');
+    if (src.startsWith(GRAPH + '/') && /\/hostedContents\/[^/]+\/\$value$/.test(src) && !sources.includes(src)) sources.push(src);
+    if (sources.length >= MAX_IMAGES) break;
+  }
+  return sources;
+}
+
+/** Downloads pictures through Composio. One that fails is left out rather than failing the check. */
+async function fetchImages(ctx: ModuleContext, sources: string[]): Promise<FeedImage[]> {
+  const images: FeedImage[] = [];
+  for (const src of sources) {
+    try {
+      const file = await ctx.composio!(src, {toolkit: 'microsoft_teams', binary: true});
+      // A Muster without binary support answers with JSON instead; the message then arrives without its pictures.
+      if (typeof file?.data === 'string' && file.data) images.push({data: file.data, mimeType: file.contentType});
+    } catch (error: any) {
+      ctx.log(`Teams picture not fetched: ${error?.message ?? error}`);
+    }
+  }
+  return images;
+}
+
+/** Adds the pictures of each new message to its Inbox item. */
+async function attachImages(ctx: ModuleContext, pending: {item: FeedItem; sources: string[]}[]) {
+  for (const {item, sources} of pending) {
+    const images = await fetchImages(ctx, sources);
+    if (images.length) item.images = images;
+  }
+}
+
 const after = (time: string | undefined, than: string) => !!time && Date.parse(time) > Date.parse(than);
 const latest = (a: string | undefined, b: string | undefined) => (!a ? b : !b ? a : Date.parse(a) >= Date.parse(b) ? a : b);
 const authorOf = (message: any) => message?.from?.user?.displayName ?? message?.from?.application?.displayName ?? 'Someone';
@@ -120,6 +156,7 @@ function trimCursors(map: Record<string, string>, keep = 400) {
 
 async function chatItems(ctx: ModuleContext, state: State, me: Me, floor: string) {
   const items: FeedItem[] = [];
+  const pending: {item: FeedItem; sources: string[]}[] = [];
   const readBefore: Record<string, string> = {};
   const cursors = {...(state.chats ?? {})};
   const listing = await graph(ctx, '/me/chats?$top=50&$expand=lastMessagePreview&$orderby=lastMessagePreview/createdDateTime desc');
@@ -144,7 +181,7 @@ async function chatItems(ctx: ModuleContext, state: State, me: Me, floor: string
       if (!direct && !mentionsMe(message, me) && !everyGroupMessage) return;
       const author = authorOf(message);
       const topic = typeof chat.topic === 'string' && chat.topic.trim() ? chat.topic.trim() : '';
-      items.push({
+      const item: FeedItem = {
         id: message.id,
         group: chat.id,
         title: direct ? author : topic || (chat.chatType === 'meeting' ? 'Meeting chat' : 'Group chat'),
@@ -155,10 +192,14 @@ async function chatItems(ctx: ModuleContext, state: State, me: Me, floor: string
         url: typeof chat.webUrl === 'string' ? chat.webUrl : undefined,
         context: contextOf(messages.slice(0, at)),
         read: typeof readBefore[chat.id] === 'string' && !after(message.createdDateTime, readBefore[chat.id]),
-      });
+      };
+      items.push(item);
+      const sources = imageSources(message);
+      if (sources.length) pending.push({item, sources});
     });
     cursors[chat.id] = latest(seen, messages.at(-1)?.createdDateTime) ?? seen;
   });
+  await attachImages(ctx, pending);
   return {items, readBefore, cursors: trimCursors(cursors)};
 }
 
@@ -178,6 +219,7 @@ async function channelList(ctx: ModuleContext, state: State): Promise<ChannelRef
 
 async function channelItems(ctx: ModuleContext, state: State, me: Me, floor: string) {
   const items: FeedItem[] = [];
+  const pending: {item: FeedItem; sources: string[]}[] = [];
   const cursors = {...(state.channels ?? {})};
   if (ctx.settings.channels === 'off') return {items, cursors};
   const repliesToMe = ctx.settings.channels !== 'mentions';
@@ -202,7 +244,7 @@ async function channelItems(ctx: ModuleContext, state: State, me: Me, floor: str
         const isReply = at > 0;
         if (!mentionsMe(message, me) && !(isReply && repliesToMe && fromMe(root, me))) return;
         const subject = typeof root.subject === 'string' && root.subject.trim() ? root.subject.trim() : textOf(root).split('\n')[0].slice(0, 80);
-        items.push({
+        const item: FeedItem = {
           id: message.id,
           group: key,
           title: subject || c.channel,
@@ -212,11 +254,15 @@ async function channelItems(ctx: ModuleContext, state: State, me: Me, floor: str
           time: message.createdDateTime,
           url: typeof message.webUrl === 'string' ? message.webUrl : typeof root.webUrl === 'string' ? root.webUrl : undefined,
           context: isReply ? contextOf(thread.slice(0, at)) : undefined,
-        });
+        };
+        items.push(item);
+        const sources = imageSources(message);
+        if (sources.length) pending.push({item, sources});
       });
     }
     cursors[key] = newest;
   });
+  await attachImages(ctx, pending);
   return {items, cursors: trimCursors(cursors)};
 }
 

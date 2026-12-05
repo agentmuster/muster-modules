@@ -7,8 +7,10 @@ Puts Teams messages meant for you in Muster's Inbox, and lets the agent search a
 Every five minutes it checks:
 
 - direct messages;
-- @mentions of you in group and meeting chats (or every group message, if you choose);
+- @mentions of you in group and meeting chats (or every message in them, if you choose);
 - @mentions of you in channels, and replies to your posts.
+
+Screenshots pasted into a message come with it, so the agent sees them. This needs a Muster from December 2026 or later; an older one gets the message without its pictures.
 
 It opens only chats with something new, and mirrors Teams' read state, so anything you've read in Teams shows as read in Muster. The first check looks back two days. Muster then groups the messages into requests with your default model.
 
