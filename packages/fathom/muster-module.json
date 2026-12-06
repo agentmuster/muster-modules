@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/agentmuster/muster/main/packages/module-sdk/manifest.schema.json",
+  "id": "fathom",
+  "name": "Fathom",
+  "description": "Puts your Fathom meetings in the Inbox once Fathom has written their summary and action items, with the ones assigned to you first. Lets the agent list your meetings and read their summaries and transcripts. Uses your Fathom API key.",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "./index.ts",
+  "network": ["api.fathom.ai"],
+  "settings": [
+    {
+      "key": "apiKey",
+      "label": "Fathom API key",
+      "type": "secret",
+      "required": true,
+      "description": "Only meetings you recorded or that were shared with you or your team are visible to it.",
+      "link": {"url": "https://fathom.video/customize#api-access-header", "label": "Make a key in Fathom → Settings → API Access"}
+    },
+    {
+      "key": "email",
+      "label": "Your email in Fathom",
+      "type": "string",
+      "required": true,
+      "description": "Picks out the meetings you were invited to or recorded, and the action items assigned to you."
+    },
+    {
+      "key": "lookbackDays",
+      "label": "Days to look back the first time",
+      "type": "number",
+      "default": 2
+    }
+  ],
+  "actions": [],
+  "feeds": [{"id": "meetings", "title": "Fathom", "every": 15}],
+  "tools": [
+    {
+      "name": "fathom_list_meetings",
+      "description": "List the owner's recent Fathom meetings (ones they were invited to, recorded or got an action item from), newest first, with recording_id and link. Optionally filter by words in the title or attendee names, or include every meeting shared with the team. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "description": "Words that must appear in the title or attendee names"},
+          "days": {"type": "number", "description": "How far back, 1-90 days (default 14)"},
+          "everyone": {"type": "boolean", "description": "Include team meetings the owner was not part of"}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fathom_read_meeting",
+      "description": "Read a Fathom meeting's summary, and its full transcript with speakers and timestamps when transcript is true. Give recording_id from fathom_list_meetings or an Inbox item. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recording_id": {"type": "string"},
+          "transcript": {"type": "boolean", "description": "Also return the transcript (default false)"}
+        },
+        "required": ["recording_id"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

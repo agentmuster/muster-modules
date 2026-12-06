@@ -1,0 +1,8 @@
+{
+  "name": "@agentmuster/module-outlook-mail",
+  "version": "0.1.0",
+  "description": "Puts email people send you in the Inbox, whole conversations with your replies and screenshots, and leaves out newsletters and mailing lists. Lets the agent search and read your mail. Reads Outlook through the Composio CLI signed in on this desktop.",
+  "type": "module",
+  "license": "MIT",
+  "private": true
+}

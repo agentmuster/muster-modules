@@ -24,6 +24,17 @@
       ]
     },
     {
+      "id": "fathom",
+      "name": "Fathom",
+      "description": "Puts your Fathom meetings in the Inbox once Fathom has written their summary and action items, with the ones assigned to you first. Lets the agent list your meetings and read their summaries and transcripts. Uses your Fathom API key.",
+      "version": "0.1.0",
+      "path": "packages/fathom",
+      "categories": [
+        "meetings",
+        "inbox"
+      ]
+    },
+    {
       "id": "microsoft-teams",
       "name": "Microsoft Teams",
       "description": "Puts Teams requests meant for you in the Inbox (direct messages, @mentions, replies to your channel posts) with their screenshots, and lets the agent search and read Teams while it works. Reads Teams through the Composio CLI signed in on this desktop.",
@@ -31,6 +42,17 @@
       "path": "packages/microsoft-teams",
       "categories": [
         "chat",
+        "inbox"
+      ]
+    },
+    {
+      "id": "outlook-mail",
+      "name": "Outlook mail",
+      "description": "Puts email people send you in the Inbox, whole conversations with your replies and screenshots, and leaves out newsletters and mailing lists. Lets the agent search and read your mail. Reads Outlook through the Composio CLI signed in on this desktop.",
+      "version": "0.1.0",
+      "path": "packages/outlook-mail",
+      "categories": [
+        "email",
         "inbox"
       ]
     }

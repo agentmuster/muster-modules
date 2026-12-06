@@ -1,0 +1,8 @@
+{
+  "name": "@agentmuster/module-fathom",
+  "version": "0.1.0",
+  "description": "Puts your Fathom meetings in the Inbox once Fathom has written their summary and action items, with the ones assigned to you first. Lets the agent list your meetings and read their summaries and transcripts. Uses your Fathom API key.",
+  "type": "module",
+  "license": "MIT",
+  "private": true
+}

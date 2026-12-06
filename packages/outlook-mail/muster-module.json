@@ -1,0 +1,114 @@
+{
+  "$schema": "https://raw.githubusercontent.com/agentmuster/muster/main/packages/module-sdk/manifest.schema.json",
+  "id": "outlook-mail",
+  "name": "Outlook mail",
+  "description": "Puts email people send you in the Inbox, whole conversations with your replies and screenshots, and leaves out newsletters and mailing lists. Lets the agent search and read your mail. Reads Outlook through the Composio CLI signed in on this desktop.",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "./index.ts",
+  "network": [
+    "graph.microsoft.com"
+  ],
+  "connectors": [
+    "composio"
+  ],
+  "settings": [
+    {
+      "key": "inbox",
+      "label": "Which mail",
+      "type": "select",
+      "default": "focused",
+      "options": [
+        {
+          "value": "focused",
+          "label": "Focused inbox"
+        },
+        {
+          "value": "all",
+          "label": "Focused and Other"
+        }
+      ]
+    },
+    {
+      "key": "bulk",
+      "label": "Newsletters and mailing lists",
+      "type": "select",
+      "default": "skip",
+      "options": [
+        {
+          "value": "skip",
+          "label": "Leave them out"
+        },
+        {
+          "value": "include",
+          "label": "Include them"
+        }
+      ]
+    },
+    {
+      "key": "skipSenders",
+      "label": "Skip mail from",
+      "type": "text",
+      "description": "Addresses or domains, separated by commas or new lines, such as alerts@bank.example or bank.example."
+    },
+    {
+      "key": "otherAddresses",
+      "label": "Other addresses of yours",
+      "type": "text",
+      "description": "Addresses that reach this mailbox but aren't on your Microsoft account, such as an old company address. Mail to them counts as mail to you."
+    },
+    {
+      "key": "lookbackDays",
+      "label": "Days to look back the first time",
+      "type": "number",
+      "default": 2
+    }
+  ],
+  "actions": [],
+  "feeds": [
+    {
+      "id": "inbox",
+      "title": "Outlook",
+      "every": 5
+    }
+  ],
+  "tools": [
+    {
+      "name": "outlook_search",
+      "description": "Search the owner's Outlook mail by keywords, ticket ids, customer names or people. Returns matching messages, newest-relevant first, each with a preview and the conversation_id to read with outlook_read_conversation. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search words, e.g. a ticket id like PROJ-1482 or a customer name"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum results, 1-25 (default 10)"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "outlook_read_conversation",
+      "description": "Read a whole email conversation, oldest first, including the owner's replies. Give conversation_id from outlook_search. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "conversation_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversation_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
