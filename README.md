@@ -18,6 +18,7 @@ Each module is a folder with a `muster-module.json` manifest and an entry file, 
 | [Microsoft Teams](packages/microsoft-teams) | Teams messages meant for you in the Inbox; Teams search for the agent |
 | [Outlook mail](packages/outlook-mail) | Email people send you in the Inbox, whole conversations, no newsletters; mail search for the agent |
 | [Fathom](packages/fathom) | Your meetings and their action items in the Inbox; summaries and transcripts for the agent |
+| [Servis.ai tickets](packages/servis-tickets) | For Servis.ai staff: tickets assigned to you and new notes in the Inbox; ticket reading for the agent |
 
 ## Installing
 

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/agentmuster/muster/main/packages/module-sdk/manifest.schema.json",
+  "id": "servis-tickets",
+  "name": "Servis.ai tickets",
+  "description": "For Servis.ai staff: new support tickets assigned to you, and new notes on them, in the Inbox with their screenshots; and a tool for agents to read a ticket and its notes. Connect it once with your own Servis.ai sign-in.",
+  "version": "0.4.0",
+  "apiVersion": 1,
+  "entry": "./index.ts",
+  "network": [
+    "freeagent.network",
+    "freeagent-network-public.s3.us-west-2.amazonaws.com"
+  ],
+  "settings": [
+    {
+      "key": "clientId",
+      "label": "Servis.ai client ID",
+      "type": "string",
+      "required": true,
+      "description": "The ID of Muster's Servis.ai API client. Ask a Servis.ai admin."
+    },
+    {
+      "key": "clientSecret",
+      "label": "Servis.ai client secret",
+      "type": "secret",
+      "required": true,
+      "description": "Its secret, from the same admin."
+    },
+    {
+      "key": "assignee",
+      "label": "Watch tickets assigned to",
+      "type": "string",
+      "description": "A Servis.ai user ID. Leave empty for you, the person who connected."
+    },
+    {
+      "key": "skipAuthors",
+      "label": "Skip notes by",
+      "type": "string",
+      "description": "Names whose notes don't need you, comma-separated, such as your own name or a bot."
+    },
+    {
+      "key": "lookbackDays",
+      "label": "Days to look back the first time",
+      "type": "number",
+      "default": 2
+    }
+  ],
+  "feeds": [
+    {
+      "id": "mine",
+      "title": "Servis.ai tickets",
+      "every": 5,
+      "kind": "ticket"
+    }
+  ],
+  "tools": [
+    {
+      "name": "servis_read_ticket",
+      "description": "Read a Servis.ai support ticket and its notes, oldest first: title, status, priority, assignee, description and each note's text and author. Read-only. Give the ticket number (TIC400123 or 400123) or its UUID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "description": "TIC number, plain number or UUID"
+          }
+        },
+        "required": [
+          "ticket"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "oauth": {
+    "label": "Servis.ai",
+    "authorizeUrl": "https://freeagent.network/dialog/authorize",
+    "tokenUrl": "https://freeagent.network/oauth/token",
+    "scopes": "entity:read,entity:create,field:read",
+    "apiHosts": [
+      "freeagent.network"
+    ]
+  }
+}

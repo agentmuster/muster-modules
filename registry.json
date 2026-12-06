@@ -55,6 +55,17 @@
         "email",
         "inbox"
       ]
+    },
+    {
+      "id": "servis-tickets",
+      "name": "Servis.ai tickets",
+      "description": "For Servis.ai staff: new support tickets assigned to you, and new notes on them, in the Inbox with their screenshots; and a tool for agents to read a ticket and its notes. Connect it once with your own Servis.ai sign-in.",
+      "version": "0.4.0",
+      "path": "packages/servis-tickets",
+      "categories": [
+        "tickets",
+        "inbox"
+      ]
     }
   ]
 }
