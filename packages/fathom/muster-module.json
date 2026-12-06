@@ -31,7 +31,7 @@
     }
   ],
   "actions": [],
-  "feeds": [{"id": "meetings", "title": "Fathom", "every": 15}],
+  "feeds": [{"id": "meetings", "title": "Fathom", "every": 15, "kind": "meeting"}],
   "tools": [
     {
       "name": "fathom_list_meetings",

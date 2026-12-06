@@ -61,7 +61,8 @@
     {
       "id": "inbox",
       "title": "Teams",
-      "every": 5
+      "every": 5,
+      "kind": "chat"
     }
   ],
   "tools": [

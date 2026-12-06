@@ -69,7 +69,8 @@
     {
       "id": "inbox",
       "title": "Outlook",
-      "every": 5
+      "every": 5,
+      "kind": "email"
     }
   ],
   "tools": [
