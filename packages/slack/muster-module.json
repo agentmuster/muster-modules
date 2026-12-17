@@ -1,0 +1,148 @@
+{
+  "$schema": "https://raw.githubusercontent.com/agentmuster/muster/main/packages/module-sdk/manifest.schema.json",
+  "id": "slack",
+  "name": "Slack",
+  "description": "Puts Slack messages meant for you in the Inbox (direct messages, @mentions, replies in your threads) with their screenshots, and lets the agent search and read Slack while it works. Reads Slack through the Composio CLI signed in on this desktop.",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "./index.ts",
+  "network": [
+    "slack.com",
+    "files.slack.com"
+  ],
+  "connectors": [
+    "composio"
+  ],
+  "settings": [
+    {
+      "key": "groupChats",
+      "label": "Group DMs",
+      "type": "select",
+      "default": "mentions",
+      "options": [
+        {
+          "value": "mentions",
+          "label": "Only messages that @mention me"
+        },
+        {
+          "value": "all",
+          "label": "Every message in group DMs"
+        }
+      ]
+    },
+    {
+      "key": "channels",
+      "label": "Channels",
+      "type": "select",
+      "default": "mentions-replies",
+      "options": [
+        {
+          "value": "mentions-replies",
+          "label": "@mentions and replies in my threads"
+        },
+        {
+          "value": "mentions",
+          "label": "Only @mentions"
+        },
+        {
+          "value": "off",
+          "label": "Don't check channels"
+        }
+      ]
+    },
+    {
+      "key": "lookbackDays",
+      "label": "Days to look back the first time (0 starts from now)",
+      "type": "number",
+      "default": 2
+    }
+  ],
+  "actions": [],
+  "feeds": [
+    {
+      "id": "inbox",
+      "title": "Slack",
+      "every": 5,
+      "kind": "chat"
+    }
+  ],
+  "tools": [
+    {
+      "name": "slack_search",
+      "description": "Search the owner's Slack messages (channels, direct and group DMs) by keywords, ticket ids, customer or product names. Accepts Slack search modifiers such as from:@name, in:#channel and after:2026-01-31. Returns matching messages best first, each with author, time, where, and the ids and link to read more with slack_read_thread or slack_read_conversation. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search words, e.g. a ticket id like PROJ-1482 or a customer name"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Maximum results, 1-25 (default 10)"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "slack_recent_chats",
+      "description": "List the owner's most recent Slack direct messages and group DMs with their channel ids and latest message. Optionally filter by a person's name. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "Only conversations with someone whose name contains this"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "slack_read_conversation",
+      "description": "Read the latest messages of one Slack channel or DM, oldest first. Give channel_id (an id from slack_search or slack_recent_chats, or #channel-name) or person (a name, to open the direct message with them). Threads show their thread_ts for slack_read_thread. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "string",
+            "description": "A channel or DM id, or #channel-name"
+          },
+          "person": {
+            "type": "string",
+            "description": "Name of the other person in a direct message"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Messages to read, 1-50 (default 25)"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "slack_read_thread",
+      "description": "Read a Slack thread: the first message and its replies. Give link (a Slack message link) or channel_id and ts (the thread_ts) from slack_search or slack_read_conversation. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string",
+            "description": "The thread's first message ts (thread_ts)"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

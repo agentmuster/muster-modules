@@ -1,0 +1,8 @@
+{
+  "name": "@agentmuster/module-slack",
+  "version": "0.1.0",
+  "description": "Puts Slack messages meant for you in the Inbox (direct messages, @mentions, replies in your threads), and lets the agent search and read Slack while it works. Reads Slack through the Composio CLI signed in on this desktop.",
+  "type": "module",
+  "license": "MIT",
+  "private": true
+}

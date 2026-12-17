@@ -66,6 +66,17 @@
         "tickets",
         "inbox"
       ]
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "description": "Puts Slack messages meant for you in the Inbox (direct messages, @mentions, replies in your threads) with their screenshots, and lets the agent search and read Slack while it works. Reads Slack through the Composio CLI signed in on this desktop.",
+      "version": "0.1.0",
+      "path": "packages/slack",
+      "categories": [
+        "chat",
+        "inbox"
+      ]
     }
   ]
 }
