@@ -77,6 +77,16 @@
         "chat",
         "inbox"
       ]
+    },
+    {
+      "id": "github-evidence",
+      "name": "GitHub evidence",
+      "description": "Check pull requests, target commits and test results on demand. Read access only.",
+      "version": "0.1.0",
+      "path": "packages/github-evidence",
+      "categories": [
+        "code hosts"
+      ]
     }
   ]
 }
