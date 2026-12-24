@@ -1,0 +1,25 @@
+{
+  "id": "github-evidence",
+  "name": "GitHub evidence",
+  "description": "Check pull requests, target commits and test results on demand. Read access only.",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "entry": "./index.ts",
+  "network": [
+    "api.github.com"
+  ],
+  "settings": [
+    {
+      "key": "token",
+      "label": "Optional read-only token",
+      "type": "secret",
+      "description": "Leave blank for public repositories."
+    }
+  ],
+  "providers": {
+    "evidence": {
+      "host": "github.com"
+    }
+  },
+  "actions": []
+}
